@@ -1,37 +1,28 @@
-﻿using SmartExpenseAI.Domain.Enum;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 using SmartExpenseAI.Domain.Common;
+using SmartExpenseAI.Domain.Enum;
 
 namespace SmartExpenseAI.Domain.Entities
 {
-    // Records one income or expense event in a user's financial history.
+    // Represents one income or expense record.
     public class Transaction : BaseEntity
     {
-        // Identifies this transaction in the database.
-        public int Id { get; set; }
-
-        // Identifies the user whose account contains this transaction.
+        // User who owns this transaction.
         public int UserId { get; set; }
 
-        // Connects the transaction to the category used for reporting and
-        // budget calculations.
+        // Category associated with the transaction.
         public int CategoryId { get; set; }
 
-        // Decimal is used to preserve exact monetary precision.
+        // Transaction amount.
         public decimal Amount { get; set; }
 
-        // Indicates whether the amount increases income or represents an expense.
+        // Income or Expense.
         public TransactionType Type { get; set; }
 
-        // Optional note supplied by the user to provide additional context.
+        // Optional transaction description.
         public string? Description { get; set; }
 
-        // The date on which the financial activity occurred.
+        // Actual date of the financial activity.
         public DateTime TransactionDate { get; set; }
-
-
     }
 }

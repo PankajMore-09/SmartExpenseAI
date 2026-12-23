@@ -75,6 +75,15 @@ The application follows Clean Architecture principles:
 - [x] Category CRUD REST APIs.
 - [x] Swagger API documentation and testing.
 
+
+- [x] Transaction entity and DTOs.
+- [x] Transaction repository and interface.
+- [x] Transaction CRUD REST APIs.
+- [x] Transaction ownership validation.
+- [x] Category ownership validation.
+- [x] Transaction API testing using Swagger.
+- [x] Invalid amount and category validation.
+
 ## Planned Features
 
 - [ ] Transaction management APIs.
