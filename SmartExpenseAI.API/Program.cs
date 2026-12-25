@@ -30,6 +30,9 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 // Register the TransactionRepository implementation for the ITransactionRepository interface
 builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
 
+// Register the BudgetRepository implementation for the IBudgetRepository interface
+builder.Services.AddScoped<IBudgetRepository, BudgetRepository>();
+
 // Register services needed to describe and test the HTTP API through Swagger.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
