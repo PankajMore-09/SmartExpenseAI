@@ -1,10 +1,11 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using SmartExpenseAI.Application.DTO.Analytics;
+using SmartExpenseAI.Application.DTO.Transactions;
 using SmartExpenseAI.Application.Interface;
 using SmartExpenseAI.Domain.Entities;
 using SmartExpenseAI.Domain.Enum;
 using SmartExpenseAI.Infrastructure.Data;
-using SmartExpenseAI.Application.DTO.Analytics;
 
 namespace SmartExpenseAI.Infrastructure.Repositories
 {
@@ -154,5 +155,85 @@ namespace SmartExpenseAI.Infrastructure.Repositories
                 .OrderByDescending(c => c.TotalAmount)
                 .ToList();
         }
+        public async Task<PagedResponseDto<Transaction>> GetFilteredTransactionsAsync(
+            int userId,
+            TransactionQueryDto query)
+        {
+            // 1. Start with transactions belonging to the current user
+            var filteredQuery = _context.Transactions
+                .AsNoTracking()
+                .Where(t => t.UserId == userId);
+
+            // 2. Apply optional month filter
+            if (query.Month.HasValue)
+            {
+                filteredQuery = filteredQuery.Where(
+                    t => t.TransactionDate.Month == query.Month.Value);
+            }
+
+            // 3. Apply optional year filter
+            if (query.Year.HasValue)
+            {
+                filteredQuery = filteredQuery.Where(
+                    t => t.TransactionDate.Year == query.Year.Value);
+            }
+
+            // 4. Apply optional category filter
+            if (query.CategoryId.HasValue)
+            {
+                filteredQuery = filteredQuery.Where(
+                    t => t.CategoryId == query.CategoryId.Value);
+            }
+
+            // 5. Apply optional transaction type filter
+            if (query.Type.HasValue)
+            {
+                filteredQuery = filteredQuery.Where(
+                    t => t.Type == query.Type.Value);
+            }
+
+            // 6. Get total records before pagination
+            int totalRecords = await filteredQuery.CountAsync();
+
+            // 7. Apply sorting
+            bool ascending = string.Equals(
+                query.SortOrder,
+                "asc",
+                StringComparison.OrdinalIgnoreCase);
+
+            string sortBy = query.SortBy?.Trim().ToLowerInvariant() ?? "date";
+
+            IOrderedQueryable<Transaction> orderedQuery = sortBy switch
+            {
+                "amount" => ascending
+                    ? filteredQuery.OrderBy(t => t.Amount).ThenBy(t => t.Id)
+                    : filteredQuery.OrderByDescending(t => t.Amount).ThenByDescending(t => t.Id),
+
+                _ => ascending
+                    ? filteredQuery.OrderBy(t => t.TransactionDate).ThenBy(t => t.Id)
+                    : filteredQuery.OrderByDescending(t => t.TransactionDate).ThenByDescending(t => t.Id)
+            };
+
+            // 8. Apply pagination
+            var transactions = await orderedQuery
+                .Skip((query.PageNumber - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync();
+
+            // 9. Calculate total pages
+            int totalPages = (int)Math.Ceiling(
+                totalRecords / (double)query.PageSize);
+
+            // 10. Return paginated response
+            return new PagedResponseDto<Transaction>
+            {
+                Items = transactions,
+                PageNumber = query.PageNumber,
+                PageSize = query.PageSize,
+                TotalRecords = totalRecords,
+                TotalPages = totalPages
+            };
+        }
+
     }
 }

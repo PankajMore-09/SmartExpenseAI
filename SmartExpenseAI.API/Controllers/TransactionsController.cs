@@ -186,5 +186,87 @@ namespace SmartExpenseAI.API.Controllers
                 CreatedAt = transaction.CreatedAt
             };
         }
+
+
+        // GET: api/Transactions/filtered
+        [HttpGet("filtered")]
+        public async Task<IActionResult> GetFilteredTransactions(
+            [FromQuery] TransactionQueryDto query)
+        {
+            // 1. Validate pagination
+            if (query.PageNumber < 1)
+            {
+                return BadRequest(new
+                {
+                    message = "Page number must be greater than 0."
+                });
+            }
+
+            if (query.PageSize < 1 || query.PageSize > 100)
+            {
+                return BadRequest(new
+                {
+                    message = "Page size must be between 1 and 100."
+                });
+            }
+
+            // 2. Validate month
+            if (query.Month.HasValue &&
+                (query.Month.Value < 1 || query.Month.Value > 12))
+            {
+                return BadRequest(new
+                {
+                    message = "Month must be between 1 and 12."
+                });
+            }
+
+            // 3. Validate year
+            if (query.Year.HasValue &&
+                (query.Year.Value < 2000 || query.Year.Value > 9999))
+            {
+                return BadRequest(new
+                {
+                    message = "Please provide a valid year."
+                });
+            }
+
+            // 4. Validate sorting fields
+            if (!string.IsNullOrWhiteSpace(query.SortBy) &&
+                !new[] { "date", "amount" }.Contains(
+                    query.SortBy.Trim().ToLowerInvariant()))
+            {
+                return BadRequest(new
+                {
+                    message = "SortBy must be either date or amount."
+                });
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.SortOrder) &&
+                !new[] { "asc", "desc" }.Contains(
+                    query.SortOrder.Trim().ToLowerInvariant()))
+            {
+                return BadRequest(new
+                {
+                    message = "SortOrder must be either asc or desc."
+                });
+            }
+
+            // 5. Fetch filtered transactions
+            var result = await _transactionRepository
+                .GetFilteredTransactionsAsync(UserId, query);
+
+            // 6. Map Domain Entities to Response DTOs
+            var response = new PagedResponseDto<TransactionResponseDto>
+            {
+                Items = result.Items.Select(MapToResponse).ToList(),
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize,
+                TotalRecords = result.TotalRecords,
+                TotalPages = result.TotalPages
+            };
+
+            return Ok(response);
+        }
+
     }
 }

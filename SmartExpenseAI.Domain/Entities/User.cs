@@ -22,6 +22,5 @@ namespace SmartExpenseAI.Domain.Entities
         // Allows an account to be disabled without deleting its financial history.
         public bool IsActive { get; set; } = true;
 
-
     }
 }

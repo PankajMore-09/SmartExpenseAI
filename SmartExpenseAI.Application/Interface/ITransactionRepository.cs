@@ -1,5 +1,6 @@
 ﻿
 using SmartExpenseAI.Application.DTO.Analytics;
+using SmartExpenseAI.Application.DTO.Transactions;
 using SmartExpenseAI.Domain.Entities;
 
 namespace SmartExpenseAI.Application.Interface
@@ -46,5 +47,9 @@ namespace SmartExpenseAI.Application.Interface
             int userId,
             int month,
             int year);
+
+        Task<PagedResponseDto<Transaction>> GetFilteredTransactionsAsync(
+    int userId,
+    TransactionQueryDto query);
     }
 }
